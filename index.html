@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Process Architect — конструктор процессов</title>
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--ink:#20242b;--muted:#68717d;--line:#dfe3e8;--accent:#253b53;--soft:#edf2f6}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{background:var(--accent);color:#fff;padding:26px 20px}header .wrap,main{max-width:980px;margin:auto}h1{font-size:25px;margin:0 0 4px}header p{margin:0;color:#dbe4ec}
+main{padding:22px 16px 50px}.intro{color:var(--muted);margin:0 0 18px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin:0 0 14px}
+h2{font-size:18px;margin:0 0 14px}h3{font-size:15px;margin:0 0 10px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field{margin-bottom:12px}label{display:block;font-weight:600;margin-bottom:5px}
+input,textarea,select{width:100%;border:1px solid #cbd2da;border-radius:8px;padding:10px 11px;font:inherit;background:#fff;color:var(--ink)}
+textarea{min-height:76px;resize:vertical}input:focus,textarea:focus,select:focus{outline:2px solid #9cb4ca;border-color:#7894ad}
+small,.hint{color:var(--muted)}.step{border:1px solid var(--line);border-radius:10px;padding:13px;margin:10px 0;background:#fcfcfd}
+.stephead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:9px}
+button{border:0;border-radius:8px;padding:10px 14px;font:inherit;font-weight:600;cursor:pointer;background:var(--accent);color:#fff}
+button.secondary{background:var(--soft);color:var(--accent);border:1px solid #d7e0e8}
+button.danger{background:#fff0f0;color:#9b3030;border:1px solid #f0cccc}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.toolbar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+#status{color:#34704a;font-size:13px;min-height:20px;margin-top:8px}
+footer{color:var(--muted);font-size:13px;text-align:center;padding:18px}
+@media(max-width:650px){.grid{grid-template-columns:1fr}header{padding:22px 16px}.panel{padding:14px}}
+@media print{body{background:#fff}.no-print,header p{display:none!important}header{background:#fff;color:#000;padding:0 0 12px}header h1{font-size:21px}main{padding:0;max-width:none}.panel{border:0;border-bottom:1px solid #ddd;border-radius:0;padding:10px 0;break-inside:avoid}input,textarea,select{border:0;padding:2px 0;resize:none;appearance:none}textarea{min-height:40px}.step{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><h1>Process Architect</h1><p>Конструктор управленческих процессов</p></div></header>
+<main>
+<p class="intro">Заполни поля, добавь этапы и собери основу регламента. Данные сохраняются в этом браузере на твоём устройстве.</p>
+<div class="toolbar no-print">
+<button id="saveBtn" type="button">Сохранить</button>
+<button id="exportBtn" class="secondary" type="button">Скачать JSON</button>
+<button id="importBtn" class="secondary" type="button">Загрузить JSON</button>
+<button id="printBtn" class="secondary" type="button">Печать / PDF</button>
+<button id="clearBtn" class="danger" type="button">Очистить форму</button>
+<input id="fileInput" type="file" accept="application/json,.json" hidden>
+</div>
+<section class="panel">
+<h2>1. Паспорт процесса</h2>
+<div class="field"><label for="processName">Название процесса *</label><input id="processName" placeholder="Например: Обработка входящей заявки"></div>
+<div class="grid">
+<div class="field"><label for="department">Подразделение</label><input id="department" placeholder="Отдел продаж"></div>
+<div class="field"><label for="owner">Владелец процесса</label><input id="owner" placeholder="Руководитель отдела"></div>
+<div class="field"><label for="start">Что запускает процесс</label><input id="start" placeholder="Поступила новая заявка"></div>
+<div class="field"><label for="frequency">Периодичность</label><input id="frequency" placeholder="По мере поступления заявок"></div>
+</div>
+<div class="field"><label for="goal">Цель процесса</label><textarea id="goal" placeholder="Какой результат должен обеспечить процесс?"></textarea></div>
+<div class="field"><label for="result">Ожидаемый результат</label><textarea id="result" placeholder="Что должно быть получено на выходе?"></textarea></div>
+</section>
+<section class="panel">
+<h2>2. Участники и ответственность</h2>
+<div class="field"><label for="participants">Кто участвует и за что отвечает</label><textarea id="participants" placeholder="Менеджер — принимает заявку и связывается с клиентом. Руководитель — контролирует сроки..."></textarea></div>
+<div class="field"><label for="inputs">Что необходимо на входе</label><textarea id="inputs" placeholder="Данные клиента, запрос, контакты..."></textarea></div>
+</section>
+<section class="panel">
+<h2>3. Последовательность действий</h2>
+<p class="hint">Добавь этапы в том порядке, в котором выполняется работа. Для каждого укажи ответственного и ожидаемый срок.</p>
+<div id="steps"></div>
+<div class="actions no-print"><button id="addStepBtn" type="button">＋ Добавить этап</button></div>
+</section>
+<section class="panel">
+<h2>4. Контроль и показатели</h2>
+<div class="field"><label for="control">Контрольные точки и правила проверки</label><textarea id="control" placeholder="Что, кем и когда проверяется?"></textarea></div>
+<div class="field"><label for="kpi">Показатели эффективности (KPI)</label><textarea id="kpi" placeholder="Например: время первого ответа, доля обработанных заявок..."></textarea></div>
+<div class="field"><label for="risks">Риски и исключения</label><textarea id="risks" placeholder="Что может пойти не так и что делать в таком случае?"></textarea></div>
+</section>
+<section class="panel">
+<h2>5. Согласование</h2>
+<div class="grid">
+<div class="field"><label for="approvedBy">Кто согласует</label><input id="approvedBy" placeholder="Должность / ФИО"></div>
+<div class="field"><label for="version">Версия документа</label><input id="version" value="1.0"></div>
+</div>
+<div class="field"><label for="notes">Дополнительные примечания</label><textarea id="notes"></textarea></div>
+</section>
+<div id="status" role="status" aria-live="polite"></div>
+</main>
+<footer>Process Architect · Первая версия · Работает локально в браузере</footer>
+<script>
+const fields=["processName","department","owner","start","frequency","goal","result","participants","inputs","control","kpi","risks","approvedBy","version","notes"];
+const stepsEl=document.getElementById("steps"),statusEl=document.getElementById("status");
+function say(message){statusEl.textContent=message}
+function addStep(data={}){const n=stepsEl.children.length+1,el=document.createElement("div");el.className="step";
+el.innerHTML='<div class="stephead"><h3>Этап <span class="num">'+n+'</span></h3><button type="button" class="danger no-print remove">Удалить</button></div><div class="field"><label>Действие</label><textarea class="action" placeholder="Что конкретно нужно сделать?"></textarea></div><div class="grid"><div class="field"><label>Ответственный</label><input class="responsible" placeholder="Должность"></div><div class="field"><label>Срок / норматив</label><input class="deadline" placeholder="Например: в течение 2 часов"></div></div><div class="field"><label>Результат этапа</label><input class="outcome" placeholder="Что должно быть готово после этапа"></div>';
+el.querySelector(".action").value=data.action||"";el.querySelector(".responsible").value=data.responsible||"";el.querySelector(".deadline").value=data.deadline||"";el.querySelector(".outcome").value=data.outcome||"";
+el.querySelector(".remove").addEventListener("click",()=>{el.remove();renumber()});stepsEl.appendChild(el);renumber()}
+function renumber(){[...stepsEl.querySelectorAll(".num")].forEach((x,i)=>x.textContent=i+1)}
+function collect(){const result={};fields.forEach(id=>result[id]=document.getElementById(id).value);result.steps=[...stepsEl.querySelectorAll(".step")].map(el=>({action:el.querySelector(".action").value,responsible:el.querySelector(".responsible").value,deadline:el.querySelector(".deadline").value,outcome:el.querySelector(".outcome").value}));return result}
+function fill(data){fields.forEach(id=>{if(document.getElementById(id))document.getElementById(id).value=data[id]??""});stepsEl.innerHTML="";(data.steps?.length?data.steps:[{}]).forEach(addStep)}
+function save(){localStorage.setItem("processArchitectDraft",JSON.stringify(collect()));say("Черновик сохранён в этом браузере.")}
+document.getElementById("addStepBtn").addEventListener("click",()=>addStep());
+document.getElementById("saveBtn").addEventListener("click",save);
+document.getElementById("printBtn").addEventListener("click",()=>window.print());
+document.getElementById("exportBtn").addEventListener("click",()=>{const blob=new Blob([JSON.stringify(collect(),null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="process-architect.json";a.click();URL.revokeObjectURL(url);say("Файл JSON подготовлен.")});
+document.getElementById("importBtn").addEventListener("click",()=>document.getElementById("fileInput").click());
+document.getElementById("fileInput").addEventListener("change",async e=>{const file=e.target.files[0];if(!file)return;try{const data=JSON.parse(await file.text());fill(data);say("Данные загружены.")}catch(err){say("Не удалось прочитать файл. Проверь, что это корректный JSON, созданный этим приложением.")}e.target.value=""});
+document.getElementById("clearBtn").addEventListener("click",()=>{if(confirm("Очистить все поля? Сначала скачай JSON, если хочешь сохранить текущий вариант.")){fields.forEach(id=>document.getElementById(id).value="");stepsEl.innerHTML="";addStep();localStorage.removeItem("processArchitectDraft");say("Форма очищена.")}});
+const draft=localStorage.getItem("processArchitectDraft");if(draft){try{fill(JSON.parse(draft));say("Найден сохранённый черновик.")}catch(e){addStep()}}else addStep();
+</script>
+</body></html>
